@@ -1,0 +1,36 @@
+@model PharmacyApp.Models.Medicine
+@{
+    ViewData["Title"] = "Edit Medicine";
+    Layout = "_Layout";
+}
+
+<h1 class="page-title">Edit Medicine</h1>
+
+<form method="post" asp-action="Edit">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="MedicineId" value="@Model.MedicineId" />
+    <div class="form-group">
+        <label for="MedicineName">Medicine Name</label>
+        <input type="text" id="MedicineName" name="MedicineName" class="form-control" value="@Model.MedicineName" required />
+    </div>
+    <div class="form-group">
+        <label for="BatchNo">Batch No</label>
+        <input type="text" id="BatchNo" name="BatchNo" class="form-control" value="@Model.BatchNo" required />
+    </div>
+    <div class="form-group">
+        <label for="ExpiryDate">Expiry Date</label>
+        <input type="date" id="ExpiryDate" name="ExpiryDate" class="form-control" value="@Model.ExpiryDate.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="form-group">
+        <label for="Quantity">Quantity</label>
+        <input type="number" id="Quantity" name="Quantity" class="form-control" value="@Model.Quantity" min="0" required />
+    </div>
+    <div class="form-group">
+        <label for="UnitPrice">Unit Price</label>
+        <input type="number" id="UnitPrice" name="UnitPrice" class="form-control" value="@Model.UnitPrice" step="0.01" min="0" required />
+    </div>
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>

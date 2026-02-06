@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Pharmacy App</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">Pharmacy App</a>
+            @if (Context.Session.GetInt32("UserId").HasValue)
+            {
+                <nav class="nav-links">
+                    <a asp-controller="Home" asp-action="Index">Dashboard</a>
+                    <a asp-controller="Inventory" asp-action="Index">Inventory</a>
+                    <a asp-controller="Billing" asp-action="Create">Billing</a>
+                    <a asp-controller="Billing" asp-action="Index">Invoices</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                        <button type="submit">Logout</button>
+                    </form>
+                </nav>
+            }
+        </div>
+    </header>
+    <main class="main-content">
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="footer-inner">&copy; @DateTime.Now.Year - Pharmacy Inventory & Billing System</div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

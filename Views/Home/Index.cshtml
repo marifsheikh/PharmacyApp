@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout";
+}
+
+<h1 class="page-title">Dashboard</h1>
+<p>Welcome to the Pharmacy Inventory & Billing System. Choose a section below.</p>
+
+<div class="dashboard-cards">
+    <a asp-controller="Inventory" asp-action="Index" class="dashboard-card">
+        <h2>Inventory</h2>
+        <p>View, add, edit and delete medicine stock. Export to Excel or PDF.</p>
+    </a>
+    <a asp-controller="Billing" asp-action="Create" class="dashboard-card">
+        <h2>Billing</h2>
+        <p>Create new sales invoices with multiple medicines in one transaction.</p>
+    </a>
+    <a asp-controller="Billing" asp-action="Index" class="dashboard-card">
+        <h2>Invoices</h2>
+        <p>View list of all sales invoices.</p>
+    </a>
+</div>

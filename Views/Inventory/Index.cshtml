@@ -1,0 +1,53 @@
+@model List<PharmacyApp.Models.Medicine>
+@{
+    ViewData["Title"] = "Inventory";
+    Layout = "_Layout";
+}
+
+<h1 class="page-title">Inventory - Medicine Stock</h1>
+
+<div class="toolbar">
+    <a asp-action="Create" class="btn btn-primary">Add Medicine</a>
+    <a asp-action="ExportExcel" class="btn btn-secondary">Export to Excel</a>
+    <a asp-action="ExportPdf" class="btn btn-secondary">Export to PDF</a>
+</div>
+
+<div class="data-table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Medicine Name</th>
+                <th>Batch No</th>
+                <th>Expiry Date</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td>@m.MedicineName</td>
+                    <td>@m.BatchNo</td>
+                    <td>@m.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                    <td>@m.Quantity</td>
+                    <td>@m.UnitPrice.ToString("N2")</td>
+                    <td class="actions">
+                        <a asp-action="View" asp-route-id="@m.MedicineId" class="btn btn-sm btn-secondary">View</a>
+                        <a asp-action="Edit" asp-route-id="@m.MedicineId" class="btn btn-sm btn-primary">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@m.MedicineId" method="post" style="display:inline;" onsubmit="return confirm('Delete this medicine?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p style="color: var(--text-muted); margin-top: 1rem;">No medicines in stock. Add one using the button above.</p>
+}

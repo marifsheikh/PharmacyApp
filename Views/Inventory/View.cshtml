@@ -1,0 +1,20 @@
+@model PharmacyApp.Models.Medicine
+@{
+    ViewData["Title"] = "View Medicine";
+    Layout = "_Layout";
+}
+
+<h1 class="page-title">View Medicine</h1>
+
+<ul class="detail-list">
+    <li><strong>Medicine Name</strong> @Model.MedicineName</li>
+    <li><strong>Batch No</strong> @Model.BatchNo</li>
+    <li><strong>Expiry Date</strong> @Model.ExpiryDate.ToString("yyyy-MM-dd")</li>
+    <li><strong>Quantity</strong> @Model.Quantity</li>
+    <li><strong>Unit Price</strong> @Model.UnitPrice.ToString("N2")</li>
+</ul>
+
+<div class="toolbar">
+    <a asp-action="Edit" asp-route-id="@Model.MedicineId" class="btn btn-primary">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

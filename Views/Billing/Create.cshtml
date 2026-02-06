@@ -1,0 +1,185 @@
+@{
+    ViewData["Title"] = "New Invoice";
+    Layout = "_Layout";
+    var medicinesJson = ViewBag.MedicinesJson as string ?? "[]";
+    var nextInv = ViewBag.NextInvoiceNumber as string ?? "INV-000001";
+}
+
+<h1 class="page-title">Create Invoice</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<form id="billingForm" method="post" asp-action="Create" asp-controller="Billing">
+    @Html.AntiForgeryToken()
+
+    <div class="billing-master">
+        <h3>Invoice Header</h3>
+        <div class="row">
+            <div class="form-group">
+                <label for="InvoiceNumber">Invoice Number</label>
+                <input type="text" id="InvoiceNumber" name="InvoiceNumber" class="form-control" value="@nextInv" required readonly />
+            </div>
+            <div class="form-group">
+                <label for="InvoiceDate">Date</label>
+                <input type="date" id="InvoiceDate" name="InvoiceDate" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label for="CustomerName">Customer Name</label>
+                <input type="text" id="CustomerName" name="CustomerName" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label for="Contact">Contact</label>
+                <input type="text" id="Contact" name="Contact" class="form-control" />
+            </div>
+        </div>
+    </div>
+
+    <div class="billing-detail">
+        <h3>Invoice Details</h3>
+        <div class="toolbar">
+            <button type="button" id="addRow" class="btn btn-primary">Add Row</button>
+        </div>
+        <table id="detailTable">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Batch No</th>
+                    <th>Expiry Date</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Line Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows added by jQuery -->
+            </tbody>
+        </table>
+        <div class="billing-totals">
+            <div class="row-total"><span>Sub-total</span><span id="subTotal">0.00</span></div>
+            <div class="form-group">
+                <label for="Discount">Discount</label>
+                <input type="number" id="Discount" name="Discount" class="form-control" value="0" step="0.01" min="0" />
+            </div>
+            <div class="row-total grand-total"><span>Grand Total</span><span id="grandTotal">0.00</span></div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <button type="button" id="validateAndSave" class="btn btn-primary">Validate Stock & Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back to Invoices</a>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+(function() {
+    var medicines = @Html.Raw(medicinesJson);
+    var rowIndex = 0;
+
+    function addRow() {
+        var tbody = $('#detailTable tbody');
+        var tr = $('<tr data-row-index="' + rowIndex + '">');
+        var select = $('<select class="medicine-select form-control" name="MedicineId" required>').append('<option value="">-- Select --</option>');
+        medicines.forEach(function(m) {
+            if (m.Quantity > 0)
+                select.append('<option value="' + m.MedicineId + '" data-batch="' + m.BatchNo + '" data-expiry="' + m.ExpiryDateStr + '" data-qty="' + m.Quantity + '" data-price="' + m.UnitPrice + '">' + m.MedicineName + ' - ' + m.BatchNo + '</option>');
+        });
+        tr.append($('<td>').append(select));
+        tr.append($('<td>').append($('<input type="text" class="batch-no form-control" name="BatchNo" readonly />')));
+        tr.append($('<td>').append($('<input type="date" class="expiry-date form-control" name="ExpiryDate" readonly />')));
+        tr.append($('<td>').append($('<input type="number" class="qty form-control" name="Quantity" min="1" value="1" required />')));
+        tr.append($('<td>').append($('<input type="number" class="unit-price form-control" name="UnitPrice" step="0.01" min="0" required />')));
+        tr.append($('<td class="line-total">').text('0.00'));
+        tr.append($('<td>').append($('<button type="button" class="btn btn-sm btn-danger btn-remove-row">Delete</button>')));
+        tbody.append(tr);
+
+        select.on('change', function() {
+            var opt = $(this).find('option:selected');
+            if (opt.val()) {
+                var row = $(this).closest('tr');
+                row.find('.batch-no').val(opt.data('batch'));
+                row.find('.expiry-date').val(opt.data('expiry'));
+                row.find('.unit-price').val(opt.data('price'));
+                row.find('.qty').attr('max', opt.data('qty'));
+                updateLineTotal(row);
+                updateTotals();
+            }
+        });
+        tr.find('.qty, .unit-price').on('input', function() {
+            updateLineTotal($(this).closest('tr'));
+            updateTotals();
+        });
+        tr.find('.btn-remove-row').on('click', function() {
+            $(this).closest('tr').remove();
+            updateTotals();
+        });
+        rowIndex++;
+    }
+
+    function updateLineTotal(row) {
+        var qty = parseFloat(row.find('.qty').val()) || 0;
+        var price = parseFloat(row.find('.unit-price').val()) || 0;
+        row.find('.line-total').text((qty * price).toFixed(2));
+    }
+
+    function updateTotals() {
+        var sub = 0;
+        $('#detailTable tbody tr').each(function() {
+            sub += parseFloat($(this).find('.line-total').text()) || 0;
+        });
+        var discount = parseFloat($('#Discount').val()) || 0;
+        $('#subTotal').text(sub.toFixed(2));
+        $('#grandTotal').text((sub - discount).toFixed(2));
+        $('#Discount').off('input').on('input', updateTotals);
+    }
+
+    $('#addRow').on('click', addRow);
+    $('#Discount').on('input', updateTotals);
+
+    $('#validateAndSave').on('click', function() {
+        var rows = $('#detailTable tbody tr');
+        if (rows.length === 0) {
+            alert('Add at least one medicine row.');
+            return;
+        }
+        var items = [];
+        rows.each(function() {
+            var mid = $(this).find('.medicine-select').val();
+            var qty = $(this).find('.qty').val();
+            if (mid && qty) items.push({ medicineId: parseInt(mid), quantity: parseInt(qty) });
+        });
+        if (items.length === 0) {
+            alert('Fill medicine and quantity for at least one row.');
+            return;
+        }
+        $.ajax({
+            url: '@Url.Action("ValidateStock", "Billing")',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(items),
+            headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() }
+        }).done(function(r) {
+            if (r.valid) {
+                $('#billingForm').submit();
+            } else {
+                alert('Stock validation failed:\n' + (r.errors || []).join('\n'));
+            }
+        }).fail(function() {
+            alert('Validation request failed. Try again.');
+        });
+    });
+
+    // Set default date to today
+    $('#InvoiceDate').val(new Date().toISOString().slice(0, 10));
+    addRow();
+})();
+</script>
+}
